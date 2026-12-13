@@ -1,0 +1,743 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Hardened Global Helpers
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && (
+        request.auth.token.email_verified == true ||
+        request.auth.token.phone_number != null
+      );
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && request.auth.token.email_verified == true && (
+        request.auth.token.email == 'pednekardhiresh@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // Connection check document
+    match /test/{docId} {
+      allow get: if docId == 'connection';
+    }
+
+    // Admins collection
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && (isOwner(adminUid) || isAdmin());
+      allow list: if isAdmin();
+      allow create, update, delete: if isValidId(adminUid) && isAdmin();
+    }
+
+    // Store settings validation & access
+    function isValidStoreSettings(data) {
+      return data.keys().hasAll([
+        'deliveryFeeRub', 'freeDeliveryThresholdRub', 'minOrderAmountRub',
+        'studentDiscountPercent', 'referralDiscountRub', 'whatsappNumber',
+        'supportEmail', 'paymentGatewayConfigured', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'deliveryFeeRub', 'freeDeliveryThresholdRub', 'minOrderAmountRub',
+        'studentDiscountPercent', 'referralDiscountRub', 'whatsappNumber',
+        'supportEmail', 'paymentGatewayConfigured', 'updatedAt'
+      ])
+      && data.deliveryFeeRub is number && data.deliveryFeeRub >= 0 && data.deliveryFeeRub <= 50000
+      && data.freeDeliveryThresholdRub is number && data.freeDeliveryThresholdRub >= 0 && data.freeDeliveryThresholdRub <= 200000
+      && data.minOrderAmountRub is number && data.minOrderAmountRub >= 0 && data.minOrderAmountRub <= 50000
+      && data.studentDiscountPercent is number && data.studentDiscountPercent >= 0 && data.studentDiscountPercent <= 90
+      && data.referralDiscountRub is number && data.referralDiscountRub >= 0 && data.referralDiscountRub <= 10000
+      && data.whatsappNumber is string && data.whatsappNumber.size() >= 5 && data.whatsappNumber.size() <= 32
+      && data.supportEmail is string && data.supportEmail.size() >= 5 && data.supportEmail.size() <= 160
+      && data.paymentGatewayConfigured is bool
+      && data.updatedAt is timestamp;
+    }
+
+    match /settings/{settingId} {
+      allow get: if isValidId(settingId);
+      allow list: if false;
+      allow create, update: if isValidId(settingId) && isAdmin()
+        && isValidStoreSettings(incoming())
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // Coupons validation & access
+    function isValidCoupon(data) {
+      return data.keys().hasAll(['code', 'discountType', 'discountValue', 'minSubtotalRub', 'active', 'description', 'updatedAt'])
+        && data.keys().hasOnly(['code', 'discountType', 'discountValue', 'minSubtotalRub', 'active', 'description', 'updatedAt'])
+        && isValidId(data.code) && data.code.size() <= 32
+        && data.discountType in ['percent', 'fixed']
+        && data.discountValue is number && data.discountValue > 0 && data.discountValue <= 50000
+        && data.minSubtotalRub is number && data.minSubtotalRub >= 0 && data.minSubtotalRub <= 200000
+        && data.active is bool
+        && data.description is string && data.description.size() <= 160
+        && data.updatedAt is timestamp;
+    }
+
+    match /coupons/{couponId} {
+      allow get: if isValidId(couponId) && isSignedIn();
+      allow list: if isAdmin();
+      allow create, update: if isValidId(couponId) && isAdmin()
+        && isValidCoupon(incoming())
+        && incoming().code == couponId
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(couponId) && isAdmin();
+    }
+
+    // Products validation & access
+    function isValidProduct(data, productId) {
+      return data.keys().hasAll([
+        'id', 'name', 'nameRu', 'brand', 'category', 'description', 'descriptionRu',
+        'imageUrl', 'basePriceRub', 'packType', 'variants', 'allowCustomWeight',
+        'customPricePer100gRub', 'unitLabel', 'stockQty', 'rating', 'reviewCount',
+        'popular', 'bestSeller', 'recentlyAdded', 'isMedicineLegalNote', 'active',
+        'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'id', 'name', 'nameRu', 'brand', 'category', 'description', 'descriptionRu',
+        'imageUrl', 'basePriceRub', 'packType', 'variants', 'allowCustomWeight',
+        'customPricePer100gRub', 'unitLabel', 'stockQty', 'rating', 'reviewCount',
+        'popular', 'bestSeller', 'recentlyAdded', 'isMedicineLegalNote', 'active',
+        'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.id) && data.id == productId
+      && data.name is string && data.name.size() >= 2 && data.name.size() <= 140
+      && data.nameRu is string && data.nameRu.size() >= 2 && data.nameRu.size() <= 140
+      && data.brand is string && data.brand.size() >= 1 && data.brand.size() <= 80
+      && data.category in ['masalas', 'groceries', 'personal_care', 'medicines', 'utensils', 'household']
+      && data.description is string && data.description.size() <= 1000
+      && data.descriptionRu is string && data.descriptionRu.size() <= 1000
+      && data.imageUrl is string && data.imageUrl.size() <= 500
+      && data.basePriceRub is number && data.basePriceRub >= 1 && data.basePriceRub <= 500000
+      && data.packType in ['weight', 'packaged']
+      && data.variants is list && data.variants.size() >= 1 && data.variants.size() <= 8 && data.variants[0] is map
+      && data.allowCustomWeight is bool
+      && data.customPricePer100gRub is number && data.customPricePer100gRub >= 0 && data.customPricePer100gRub <= 50000
+      && data.unitLabel is string && data.unitLabel.size() >= 1 && data.unitLabel.size() <= 40
+      && data.stockQty is number && data.stockQty >= 0 && data.stockQty <= 100000
+      && data.rating is number && data.rating >= 0 && data.rating <= 5
+      && data.reviewCount is number && data.reviewCount >= 0 && data.reviewCount <= 1000000
+      && data.popular is bool
+      && data.bestSeller is bool
+      && data.recentlyAdded is bool
+      && data.isMedicineLegalNote is string && data.isMedicineLegalNote.size() <= 320
+      && data.active is bool
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    match /products/{productId} {
+      allow get: if isValidId(productId);
+      allow list: if true;
+      allow create: if isValidId(productId) && isAdmin()
+        && isValidProduct(incoming(), productId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(productId) && isAdmin()
+        && isValidProduct(incoming(), productId)
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(productId) && isAdmin();
+    }
+
+    // Students & Parents Profile validation & PII isolation
+    function isValidStudent(data, studentUid) {
+      return data.keys().hasAll([
+        'uid', 'fullName', 'email', 'mobile', 'country', 'city', 'university',
+        'studentId', 'accommodationType', 'accommodationName', 'role',
+        'referralCode', 'referredBy', 'wishlist', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'uid', 'fullName', 'email', 'mobile', 'country', 'city', 'university',
+        'studentId', 'accommodationType', 'accommodationName', 'accountType', 'role',
+        'referralCode', 'referredBy', 'wishlist', 'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.uid) && data.uid == studentUid
+      && data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 120
+      && data.email is string && data.email.size() <= 160
+      && data.mobile is string && data.mobile.size() <= 32
+      && data.country is string && data.country.size() >= 2 && data.country.size() <= 60
+      && data.city is string && data.city.size() <= 80
+      && data.university is string && data.university.size() <= 160
+      && data.studentId is string && data.studentId.size() <= 60
+      && data.accommodationType in ['Hostel', 'PG', 'Apartment', 'University accommodation', 'Other']
+      && data.accommodationName is string && data.accommodationName.size() <= 120
+      && (!('accountType' in data) || data.accountType in ['student', 'parent'])
+      && data.role == 'student'
+      && data.referralCode is string && data.referralCode.size() >= 4 && data.referralCode.size() <= 24
+      && data.referredBy is string && data.referredBy.size() <= 24
+      && data.wishlist is list && data.wishlist.size() <= 50
+      && (data.wishlist.size() == 0 || data.wishlist[0] is string)
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    match /students/{studentUid} {
+      allow get: if isValidId(studentUid) && (isOwner(studentUid) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(studentUid) && isOwner(studentUid)
+        && isValidStudent(incoming(), studentUid)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(studentUid)
+        && isValidStudent(incoming(), studentUid)
+        && incoming().uid == existing().uid
+        && incoming().role == existing().role
+        && incoming().referralCode == existing().referralCode
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            isOwner(studentUid) &&
+            (
+              incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'mobile', 'country', 'city', 'university', 'studentId', 'accommodationType', 'accommodationName', 'accountType', 'referredBy', 'updatedAt']) ||
+              incoming().diff(existing()).affectedKeys().hasOnly(['wishlist', 'updatedAt'])
+            )
+          )
+        );
+      allow delete: if isValidId(studentUid) && isAdmin();
+
+      // Master Gate Subcollection: Student Delivery Addresses
+      function isValidAddress(data, addressId) {
+        return data.keys().hasAll([
+          'id', 'userId', 'label', 'university', 'accommodationType', 'accommodationName',
+          'buildingNumber', 'streetName', 'apartmentOrRoom', 'city', 'country',
+          'postalCode', 'contactNumber', 'deliveryInstructions', 'isDefault',
+          'createdAt', 'updatedAt'
+        ]) && data.keys().hasOnly([
+          'id', 'userId', 'label', 'university', 'accommodationType', 'accommodationName',
+          'buildingNumber', 'streetName', 'apartmentOrRoom', 'city', 'country',
+          'postalCode', 'contactNumber', 'deliveryInstructions', 'isDefault',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id) && data.id == addressId
+        && isValidId(data.userId) && data.userId == studentUid
+        && data.label is string && data.label.size() >= 1 && data.label.size() <= 60
+        && data.university is string && data.university.size() >= 2 && data.university.size() <= 160
+        && data.accommodationType in ['Hostel', 'PG', 'Apartment', 'University accommodation', 'Other']
+        && data.accommodationName is string && data.accommodationName.size() >= 1 && data.accommodationName.size() <= 120
+        && data.buildingNumber is string && data.buildingNumber.size() >= 1 && data.buildingNumber.size() <= 40
+        && data.streetName is string && data.streetName.size() >= 2 && data.streetName.size() <= 140
+        && data.apartmentOrRoom is string && data.apartmentOrRoom.size() >= 1 && data.apartmentOrRoom.size() <= 60
+        && data.city is string && data.city.size() >= 2 && data.city.size() <= 80
+        && data.country is string && data.country.size() >= 2 && data.country.size() <= 60
+        && data.postalCode is string && data.postalCode.size() >= 3 && data.postalCode.size() <= 24
+        && data.contactNumber is string && data.contactNumber.size() >= 5 && data.contactNumber.size() <= 32
+        && data.deliveryInstructions is string && data.deliveryInstructions.size() <= 300
+        && data.isDefault is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+      }
+
+      match /addresses/{addressId} {
+        allow get: if isValidId(studentUid) && isValidId(addressId) && (isOwner(studentUid) || isAdmin());
+        allow list: if isValidId(studentUid) && (isOwner(studentUid) || isAdmin());
+        allow create: if isValidId(studentUid) && isValidId(addressId)
+          && (isOwner(studentUid) || isAdmin())
+          && exists(/databases/$(database)/documents/students/$(studentUid))
+          && isValidAddress(incoming(), addressId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(studentUid) && isValidId(addressId)
+          && (isOwner(studentUid) || isAdmin())
+          && exists(/databases/$(database)/documents/students/$(studentUid))
+          && isValidAddress(incoming(), addressId)
+          && incoming().id == existing().id
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            isAdmin() ||
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'label', 'university', 'accommodationType', 'accommodationName',
+              'buildingNumber', 'streetName', 'apartmentOrRoom', 'city', 'country',
+              'postalCode', 'contactNumber', 'deliveryInstructions', 'isDefault', 'updatedAt'
+            ])
+          );
+        allow delete: if isValidId(studentUid) && isValidId(addressId) && (isOwner(studentUid) || isAdmin());
+      }
+    }
+
+    // Orders validation & access
+    function isValidOrder(data, orderId) {
+      return data.keys().hasAll([
+        'id', 'orderNumber', 'userId', 'studentName', 'studentEmail',
+        'university', 'city', 'accommodationType', 'accommodationName',
+        'isBulkOrder', 'sharedFlatmatesCount', 'items', 'subtotalRub',
+        'deliveryFeeRub', 'discountRub', 'couponCode', 'totalRub',
+        'deliveryAddress', 'deliverySlot', 'deliveryDate', 'paymentMethod',
+        'paymentStatus', 'status', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'id', 'orderNumber', 'userId', 'studentName', 'studentEmail',
+        'university', 'city', 'accommodationType', 'accommodationName',
+        'isBulkOrder', 'sharedFlatmatesCount', 'items', 'subtotalRub',
+        'deliveryFeeRub', 'discountRub', 'couponCode', 'totalRub',
+        'deliveryAddress', 'deliverySlot', 'deliveryDate', 'paymentMethod',
+        'paymentStatus', 'status', 'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.id) && data.id == orderId
+      && data.orderNumber is string && data.orderNumber.size() >= 4 && data.orderNumber.size() <= 32
+      && isValidId(data.userId)
+      && data.studentName is string && data.studentName.size() >= 2 && data.studentName.size() <= 120
+      && data.studentEmail is string && data.studentEmail.size() <= 160
+      && data.university is string && data.university.size() >= 2 && data.university.size() <= 160
+      && data.city is string && data.city.size() >= 2 && data.city.size() <= 80
+      && data.accommodationType is string && data.accommodationType.size() >= 2 && data.accommodationType.size() <= 60
+      && data.accommodationName is string && data.accommodationName.size() >= 1 && data.accommodationName.size() <= 120
+      && data.isBulkOrder is bool
+      && data.sharedFlatmatesCount is number && data.sharedFlatmatesCount >= 1 && data.sharedFlatmatesCount <= 20
+      && data.items is list && data.items.size() >= 1 && data.items.size() <= 40 && data.items[0] is map
+      && data.subtotalRub is number && data.subtotalRub >= 0 && data.subtotalRub <= 1000000
+      && data.deliveryFeeRub is number && data.deliveryFeeRub >= 0 && data.deliveryFeeRub <= 50000
+      && data.discountRub is number && data.discountRub >= 0 && data.discountRub <= 500000
+      && data.couponCode is string && data.couponCode.size() <= 32
+      && data.totalRub is number && data.totalRub >= 0 && data.totalRub <= 1000000
+      && data.deliveryAddress is map
+      && data.deliverySlot is string && data.deliverySlot.size() >= 2 && data.deliverySlot.size() <= 80
+      && data.deliveryDate is string && data.deliveryDate.size() >= 4 && data.deliveryDate.size() <= 40
+      && data.paymentMethod in ['yookassa_card_sbp', 'sberpay_tinkoff', 'cash_on_delivery']
+      && data.paymentStatus in ['awaiting_gateway_configuration', 'pending_cod', 'paid', 'cancelled']
+      && data.status in ['order_received', 'order_confirmed', 'preparing_order', 'out_for_delivery', 'delivered', 'cancelled']
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    match /orders/{orderId} {
+      allow get: if isValidId(orderId) && isVerifiedUser() && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isVerifiedUser() && (isAdmin() || resource.data.userId == request.auth.uid);
+      allow create: if isValidId(orderId) && isVerifiedUser()
+        && isValidOrder(incoming(), orderId)
+        && incoming().userId == request.auth.uid
+        && incoming().status == 'order_received'
+        && incoming().paymentStatus in ['awaiting_gateway_configuration', 'pending_cod']
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(orderId) && isVerifiedUser()
+        && isValidOrder(incoming(), orderId)
+        && incoming().id == existing().id
+        && incoming().orderNumber == existing().orderNumber
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            existing().userId == request.auth.uid
+            && existing().status == 'order_received'
+            && incoming().status == 'cancelled'
+            && incoming().paymentStatus == 'cancelled'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'paymentStatus', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(orderId) && isAdmin();
+    }
+
+    // Product requests ("Tell Us What You Need")
+    function isValidProductRequest(data, reqId) {
+      return data.keys().hasAll([
+        'id', 'userId', 'studentName', 'studentEmail', 'productName',
+        'brandPreference', 'requiredQuantity', 'packetCount', 'expectedBudgetRub',
+        'institution', 'deliveryAddress', 'additionalInstructions', 'referenceImageUrl',
+        'notifyWhenAvailable', 'status', 'adminNote', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'id', 'userId', 'studentName', 'studentEmail', 'productName',
+        'brandPreference', 'requiredQuantity', 'packetCount', 'expectedBudgetRub',
+        'institution', 'deliveryAddress', 'additionalInstructions', 'referenceImageUrl',
+        'notifyWhenAvailable', 'status', 'adminNote', 'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.id) && data.id == reqId
+      && isValidId(data.userId)
+      && data.studentName is string && data.studentName.size() >= 2 && data.studentName.size() <= 120
+      && data.studentEmail is string && data.studentEmail.size() <= 160
+      && data.productName is string && data.productName.size() >= 2 && data.productName.size() <= 160
+      && data.brandPreference is string && data.brandPreference.size() <= 100
+      && data.requiredQuantity is string && data.requiredQuantity.size() >= 1 && data.requiredQuantity.size() <= 60
+      && data.packetCount is number && data.packetCount >= 1 && data.packetCount <= 500
+      && data.expectedBudgetRub is number && data.expectedBudgetRub >= 0 && data.expectedBudgetRub <= 500000
+      && data.institution is string && data.institution.size() >= 2 && data.institution.size() <= 160
+      && data.deliveryAddress is string && data.deliveryAddress.size() >= 4 && data.deliveryAddress.size() <= 400
+      && data.additionalInstructions is string && data.additionalInstructions.size() <= 500
+      && data.referenceImageUrl is string && data.referenceImageUrl.size() <= 500
+      && data.notifyWhenAvailable is bool
+      && data.status in ['requested', 'sourcing', 'available_notified', 'closed']
+      && data.adminNote is string && data.adminNote.size() <= 300
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    match /product_requests/{requestId} {
+      allow get: if isValidId(requestId) && isVerifiedUser() && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isVerifiedUser() && (isAdmin() || resource.data.userId == request.auth.uid);
+      allow create: if isValidId(requestId) && isVerifiedUser()
+        && isValidProductRequest(incoming(), requestId)
+        && incoming().userId == request.auth.uid
+        && incoming().status == 'requested'
+        && incoming().adminNote == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(requestId) && isVerifiedUser()
+        && isValidProductRequest(incoming(), requestId)
+        && incoming().id == existing().id
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            existing().userId == request.auth.uid
+            && existing().status != 'closed'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['notifyWhenAvailable', 'additionalInstructions', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(requestId) && isAdmin();
+    }
+
+    // India-to-Russia Shipments (Family Parcels & Assisted Online Links)
+    function isValidShipment(data, shipmentId) {
+      return data.keys().hasAll([
+        'id', 'trackingCode', 'userId', 'submittedByRole', 'serviceType', 'itemCategory',
+        'senderName', 'senderPhone', 'senderIndiaCity', 'indiaCourierTracking', 'indiaHubCode',
+        'studentName', 'studentPhone', 'university', 'russiaCity', 'hostelAddress',
+        'itemDescription', 'shoppingLinks', 'estimatedWeightKg', 'actualWeightKg',
+        'shippingFeeRub', 'bulkBatchCode', 'paymentStatus', 'status', 'adminNote',
+        'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'id', 'trackingCode', 'userId', 'submittedByRole', 'serviceType', 'itemCategory',
+        'senderName', 'senderPhone', 'senderIndiaCity', 'indiaCourierTracking', 'indiaHubCode',
+        'studentName', 'studentPhone', 'university', 'russiaCity', 'hostelAddress',
+        'itemDescription', 'shoppingLinks', 'estimatedWeightKg', 'actualWeightKg',
+        'shippingFeeRub', 'bulkBatchCode', 'paymentStatus', 'status', 'adminNote',
+        'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.id) && data.id == shipmentId
+      && isValidId(data.trackingCode) && data.trackingCode.size() <= 32
+      && isValidId(data.userId)
+      && data.submittedByRole in ['student', 'parent']
+      && data.serviceType in ['family_parcel_dropoff', 'assisted_purchase_link', 'clothes_online_order']
+      && data.itemCategory in ['masalas', 'utensils', 'medicine_toiletries', 'clothes', 'mixed_care_package']
+      && data.senderName is string && data.senderName.size() >= 2 && data.senderName.size() <= 120
+      && data.senderPhone is string && data.senderPhone.size() >= 5 && data.senderPhone.size() <= 32
+      && data.senderIndiaCity is string && data.senderIndiaCity.size() <= 80
+      && data.indiaCourierTracking is string && data.indiaCourierTracking.size() <= 120
+      && data.indiaHubCode is string && data.indiaHubCode.size() <= 40
+      && data.studentName is string && data.studentName.size() >= 2 && data.studentName.size() <= 120
+      && data.studentPhone is string && data.studentPhone.size() >= 5 && data.studentPhone.size() <= 32
+      && data.university is string && data.university.size() >= 2 && data.university.size() <= 160
+      && data.russiaCity is string && data.russiaCity.size() >= 2 && data.russiaCity.size() <= 80
+      && data.hostelAddress is string && data.hostelAddress.size() >= 4 && data.hostelAddress.size() <= 400
+      && data.itemDescription is string && data.itemDescription.size() >= 3 && data.itemDescription.size() <= 600
+      && data.shoppingLinks is string && data.shoppingLinks.size() <= 600
+      && data.estimatedWeightKg is number && data.estimatedWeightKg >= 0 && data.estimatedWeightKg <= 200
+      && data.actualWeightKg is number && data.actualWeightKg >= 0 && data.actualWeightKg <= 200
+      && data.shippingFeeRub is number && data.shippingFeeRub >= 0 && data.shippingFeeRub <= 500000
+      && data.bulkBatchCode is string && data.bulkBatchCode.size() <= 48
+      && data.paymentStatus in ['quote_pending', 'awaiting_payment', 'cod_on_hostel_delivery', 'paid', 'cancelled']
+      && data.status in [
+        'awaiting_indian_hub',
+        'received_at_india_hub',
+        'university_bulk_consolidated',
+        'in_transit_russia',
+        'out_for_hostel_delivery',
+        'delivered',
+        'cancelled'
+      ]
+      && data.adminNote is string && data.adminNote.size() <= 300
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    match /shipments/{shipmentId} {
+      allow get: if isValidId(shipmentId) && isVerifiedUser() && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isVerifiedUser() && (isAdmin() || resource.data.userId == request.auth.uid);
+      allow create: if isValidId(shipmentId) && isVerifiedUser()
+        && isValidShipment(incoming(), shipmentId)
+        && incoming().userId == request.auth.uid
+        && incoming().status == 'awaiting_indian_hub'
+        && incoming().paymentStatus == 'quote_pending'
+        && incoming().adminNote == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(shipmentId) && isVerifiedUser()
+        && isValidShipment(incoming(), shipmentId)
+        && incoming().id == existing().id
+        && incoming().trackingCode == existing().trackingCode
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            existing().userId == request.auth.uid
+            && existing().status == 'awaiting_indian_hub'
+            && incoming().status == 'cancelled'
+            && incoming().paymentStatus == 'cancelled'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'paymentStatus', 'updatedAt'])
+          ) ||
+          (
+            existing().userId == request.auth.uid
+            && existing().status != 'delivered'
+            && existing().status != 'cancelled'
+            && existing().paymentStatus == 'awaiting_payment'
+            && incoming().paymentStatus == 'cod_on_hostel_delivery'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['paymentStatus', 'updatedAt'])
+          ) ||
+          (
+            existing().userId == request.auth.uid
+            && existing().status == 'awaiting_indian_hub'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['indiaCourierTracking', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(shipmentId) && isAdmin();
+    }
+
+    // Non-PII Public Parcel Tracking Card
+    function isValidPublicTracking(data, trackingCode) {
+      return data.keys().hasAll([
+        'trackingCode', 'ownerUid', 'serviceType', 'itemCategory',
+        'university', 'russiaCity', 'bulkBatchCode', 'status', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'trackingCode', 'ownerUid', 'serviceType', 'itemCategory',
+        'university', 'russiaCity', 'bulkBatchCode', 'status', 'updatedAt'
+      ])
+      && isValidId(data.trackingCode) && data.trackingCode == trackingCode
+      && isValidId(data.ownerUid)
+      && data.serviceType in ['family_parcel_dropoff', 'assisted_purchase_link', 'clothes_online_order']
+      && data.itemCategory in ['masalas', 'utensils', 'medicine_toiletries', 'clothes', 'mixed_care_package']
+      && data.university is string && data.university.size() >= 2 && data.university.size() <= 160
+      && data.russiaCity is string && data.russiaCity.size() >= 2 && data.russiaCity.size() <= 80
+      && data.bulkBatchCode is string && data.bulkBatchCode.size() <= 48
+      && data.status in [
+        'awaiting_indian_hub',
+        'received_at_india_hub',
+        'university_bulk_consolidated',
+        'in_transit_russia',
+        'out_for_hostel_delivery',
+        'delivered',
+        'cancelled'
+      ]
+      && data.updatedAt is timestamp;
+    }
+
+    match /public_tracking/{trackingCode} {
+      allow get: if isValidId(trackingCode);
+      allow list: if false;
+      allow create: if isValidId(trackingCode) && isVerifiedUser()
+        && isValidPublicTracking(incoming(), trackingCode)
+        && incoming().ownerUid == request.auth.uid
+        && incoming().status == 'awaiting_indian_hub'
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(trackingCode) && isVerifiedUser()
+        && isValidPublicTracking(incoming(), trackingCode)
+        && incoming().trackingCode == existing().trackingCode
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            existing().ownerUid == request.auth.uid
+            && existing().status == 'awaiting_indian_hub'
+            && incoming().status == 'cancelled'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(trackingCode) && isAdmin();
+    }
+
+    // 24/7 Customer & Parent Support Chat Threads
+    function isValidSupportThread(data, threadId) {
+      return data.keys().hasAll([
+        'id', 'userId', 'senderRole', 'senderName', 'senderContact',
+        'university', 'topic', 'status', 'lastMessage', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'id', 'userId', 'senderRole', 'senderName', 'senderContact',
+        'university', 'topic', 'status', 'lastMessage', 'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.id) && data.id == threadId
+      && isValidId(data.userId)
+      && data.senderRole in ['student', 'parent']
+      && data.senderName is string && data.senderName.size() >= 2 && data.senderName.size() <= 120
+      && data.senderContact is string && data.senderContact.size() <= 160
+      && data.university is string && data.university.size() <= 160
+      && data.topic is string && data.topic.size() >= 2 && data.topic.size() <= 120
+      && data.status in ['open', 'resolved']
+      && data.lastMessage is string && data.lastMessage.size() <= 500
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    match /support_threads/{threadId} {
+      allow get: if isValidId(threadId) && isVerifiedUser() && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isVerifiedUser() && (isAdmin() || resource.data.userId == request.auth.uid);
+      allow create: if isValidId(threadId) && isVerifiedUser()
+        && isValidSupportThread(incoming(), threadId)
+        && incoming().userId == request.auth.uid
+        && incoming().status == 'open'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(threadId) && isVerifiedUser()
+        && isValidSupportThread(incoming(), threadId)
+        && incoming().id == existing().id
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            existing().userId == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly(['lastMessage', 'status', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(threadId) && isAdmin();
+
+      function isValidSupportMessage(data, messageId) {
+        return data.keys().hasAll(['id', 'threadId', 'senderUid', 'senderName', 'authorType', 'text', 'createdAt'])
+          && data.keys().hasOnly(['id', 'threadId', 'senderUid', 'senderName', 'authorType', 'text', 'createdAt'])
+          && isValidId(data.id) && data.id == messageId
+          && isValidId(data.threadId) && data.threadId == threadId
+          && isValidId(data.senderUid) && data.senderUid == request.auth.uid
+          && data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 120
+          && data.authorType in ['student', 'parent', 'admin']
+          && data.text is string && data.text.size() >= 1 && data.text.size() <= 1500
+          && data.createdAt is timestamp;
+      }
+
+      match /messages/{messageId} {
+        allow get, list: if isValidId(threadId) && isVerifiedUser() && (
+          get(/databases/$(database)/documents/support_threads/$(threadId)).data.userId == request.auth.uid ||
+          isAdmin()
+        );
+        allow create: if isValidId(threadId) && isValidId(messageId) && isVerifiedUser()
+          && exists(/databases/$(database)/documents/support_threads/$(threadId))
+          && isValidSupportMessage(incoming(), messageId)
+          && incoming().createdAt == request.time
+          && (
+            (isAdmin() && incoming().authorType == 'admin') ||
+            (
+              get(/databases/$(database)/documents/support_threads/$(threadId)).data.userId == request.auth.uid &&
+              incoming().authorType in ['student', 'parent']
+            )
+          );
+        allow update, delete: if isValidId(threadId) && isValidId(messageId) && isAdmin();
+      }
+    }
+
+    // Website CMS Content (Public Get for all visitors, Admin-only Write)
+    function isValidSiteContent(data, docId) {
+      return data.keys().hasAll([
+        'id', 'announcementEnabled', 'announcementTextEn', 'announcementTextRu',
+        'heroRegionTagEn', 'heroRegionTagRu', 'heroHeadlineEn', 'heroHeadlineRu',
+        'heroSubtitleEn', 'heroSubtitleRu', 'heroPrimaryCtaEn', 'heroPrimaryCtaRu',
+        'heroSecondaryCtaEn', 'heroSecondaryCtaRu', 'heroImageUrl',
+        'showPathwaysSection', 'pathwaysTitleEn', 'pathwaysTitleRu', 'pathwaysSubtitleEn', 'pathwaysSubtitleRu',
+        'showCategoriesSection', 'categoriesTitleEn', 'categoriesTitleRu',
+        'catImageMasalas', 'catImageGroceries', 'catImagePersonalCare', 'catImageMedicines', 'catImageUtensils', 'catImageHousehold',
+        'showSpotlightSection', 'showRequestBannerSection', 'requestBannerTitleEn', 'requestBannerTitleRu',
+        'requestBannerSubtitleEn', 'requestBannerSubtitleRu',
+        'showHowItWorksSection', 'howItWorksTitleEn', 'howItWorksTitleRu',
+        'step1Title', 'step1Body', 'step2Title', 'step2Body', 'step3Title', 'step3Body',
+        'showUniversitiesSection', 'showTestimonialsSection', 'testimonials',
+        'aboutTitleEn', 'aboutTitleRu', 'aboutBodyEn', 'aboutBodyRu', 'footerDescription', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'id', 'announcementEnabled', 'announcementTextEn', 'announcementTextRu',
+        'heroRegionTagEn', 'heroRegionTagRu', 'heroHeadlineEn', 'heroHeadlineRu',
+        'heroSubtitleEn', 'heroSubtitleRu', 'heroPrimaryCtaEn', 'heroPrimaryCtaRu',
+        'heroSecondaryCtaEn', 'heroSecondaryCtaRu', 'heroImageUrl',
+        'showPathwaysSection', 'pathwaysTitleEn', 'pathwaysTitleRu', 'pathwaysSubtitleEn', 'pathwaysSubtitleRu',
+        'showCategoriesSection', 'categoriesTitleEn', 'categoriesTitleRu',
+        'catImageMasalas', 'catImageGroceries', 'catImagePersonalCare', 'catImageMedicines', 'catImageUtensils', 'catImageHousehold',
+        'showSpotlightSection', 'showRequestBannerSection', 'requestBannerTitleEn', 'requestBannerTitleRu',
+        'requestBannerSubtitleEn', 'requestBannerSubtitleRu',
+        'showHowItWorksSection', 'howItWorksTitleEn', 'howItWorksTitleRu',
+        'step1Title', 'step1Body', 'step2Title', 'step2Body', 'step3Title', 'step3Body',
+        'showUniversitiesSection', 'showTestimonialsSection', 'testimonials',
+        'aboutTitleEn', 'aboutTitleRu', 'aboutBodyEn', 'aboutBodyRu', 'footerDescription', 'updatedAt'
+      ])
+      && isValidId(data.id) && data.id == docId
+      && data.announcementEnabled is bool
+      && data.announcementTextEn is string && data.announcementTextEn.size() <= 200
+      && data.announcementTextRu is string && data.announcementTextRu.size() <= 200
+      && data.heroRegionTagEn is string && data.heroRegionTagEn.size() <= 160
+      && data.heroRegionTagRu is string && data.heroRegionTagRu.size() <= 160
+      && data.heroHeadlineEn is string && data.heroHeadlineEn.size() >= 2 && data.heroHeadlineEn.size() <= 200
+      && data.heroHeadlineRu is string && data.heroHeadlineRu.size() >= 2 && data.heroHeadlineRu.size() <= 200
+      && data.heroSubtitleEn is string && data.heroSubtitleEn.size() <= 500
+      && data.heroSubtitleRu is string && data.heroSubtitleRu.size() <= 500
+      && data.heroPrimaryCtaEn is string && data.heroPrimaryCtaEn.size() <= 80
+      && data.heroPrimaryCtaRu is string && data.heroPrimaryCtaRu.size() <= 80
+      && data.heroSecondaryCtaEn is string && data.heroSecondaryCtaEn.size() <= 80
+      && data.heroSecondaryCtaRu is string && data.heroSecondaryCtaRu.size() <= 80
+      && data.heroImageUrl is string && data.heroImageUrl.size() <= 500
+      && data.showPathwaysSection is bool
+      && data.pathwaysTitleEn is string && data.pathwaysTitleEn.size() <= 140
+      && data.pathwaysTitleRu is string && data.pathwaysTitleRu.size() <= 140
+      && data.pathwaysSubtitleEn is string && data.pathwaysSubtitleEn.size() <= 280
+      && data.pathwaysSubtitleRu is string && data.pathwaysSubtitleRu.size() <= 280
+      && data.showCategoriesSection is bool
+      && data.categoriesTitleEn is string && data.categoriesTitleEn.size() <= 140
+      && data.categoriesTitleRu is string && data.categoriesTitleRu.size() <= 140
+      && data.catImageMasalas is string && data.catImageMasalas.size() <= 500
+      && data.catImageGroceries is string && data.catImageGroceries.size() <= 500
+      && data.catImagePersonalCare is string && data.catImagePersonalCare.size() <= 500
+      && data.catImageMedicines is string && data.catImageMedicines.size() <= 500
+      && data.catImageUtensils is string && data.catImageUtensils.size() <= 500
+      && data.catImageHousehold is string && data.catImageHousehold.size() <= 500
+      && data.showSpotlightSection is bool
+      && data.showRequestBannerSection is bool
+      && data.requestBannerTitleEn is string && data.requestBannerTitleEn.size() <= 160
+      && data.requestBannerTitleRu is string && data.requestBannerTitleRu.size() <= 160
+      && data.requestBannerSubtitleEn is string && data.requestBannerSubtitleEn.size() <= 400
+      && data.requestBannerSubtitleRu is string && data.requestBannerSubtitleRu.size() <= 400
+      && data.showHowItWorksSection is bool
+      && data.howItWorksTitleEn is string && data.howItWorksTitleEn.size() <= 140
+      && data.howItWorksTitleRu is string && data.howItWorksTitleRu.size() <= 140
+      && data.step1Title is string && data.step1Title.size() <= 120
+      && data.step1Body is string && data.step1Body.size() <= 320
+      && data.step2Title is string && data.step2Title.size() <= 120
+      && data.step2Body is string && data.step2Body.size() <= 320
+      && data.step3Title is string && data.step3Title.size() <= 120
+      && data.step3Body is string && data.step3Body.size() <= 320
+      && data.showUniversitiesSection is bool
+      && data.showTestimonialsSection is bool
+      && data.testimonials is list && data.testimonials.size() <= 6 && (data.testimonials.size() == 0 || data.testimonials[0] is map)
+      && data.aboutTitleEn is string && data.aboutTitleEn.size() <= 160
+      && data.aboutTitleRu is string && data.aboutTitleRu.size() <= 160
+      && data.aboutBodyEn is string && data.aboutBodyEn.size() <= 1000
+      && data.aboutBodyRu is string && data.aboutBodyRu.size() <= 1000
+      && data.footerDescription is string && data.footerDescription.size() <= 400
+      && data.updatedAt is timestamp;
+    }
+
+    match /site_content/{docId} {
+      allow get: if isValidId(docId);
+      allow list: if false;
+      allow create, update: if isValidId(docId) && isAdmin()
+        && isValidSiteContent(incoming(), docId)
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+  }
+}

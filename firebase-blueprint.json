@@ -1,0 +1,502 @@
+{
+  "entities": {
+    "AdminMarker": {
+      "title": "AdminMarker",
+      "description": "Marker document granting admin privileges to a verified UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "StoreSettings": {
+      "title": "StoreSettings",
+      "description": "Global storefront and logistics configuration.",
+      "type": "object",
+      "properties": {
+        "deliveryFeeRub": { "type": "number" },
+        "freeDeliveryThresholdRub": { "type": "number" },
+        "minOrderAmountRub": { "type": "number" },
+        "studentDiscountPercent": { "type": "number" },
+        "referralDiscountRub": { "type": "number" },
+        "whatsappNumber": { "type": "string", "maxLength": 32 },
+        "supportEmail": { "type": "string", "maxLength": 160 },
+        "paymentGatewayConfigured": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "deliveryFeeRub",
+        "freeDeliveryThresholdRub",
+        "minOrderAmountRub",
+        "studentDiscountPercent",
+        "referralDiscountRub",
+        "whatsappNumber",
+        "supportEmail",
+        "paymentGatewayConfigured",
+        "updatedAt"
+      ]
+    },
+    "Coupon": {
+      "title": "Coupon",
+      "description": "Discount coupon code document.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "maxLength": 32, "pattern": "^[A-Z0-9_\\-]+$" },
+        "discountType": { "type": "string", "enum": ["percent", "fixed"] },
+        "discountValue": { "type": "number" },
+        "minSubtotalRub": { "type": "number" },
+        "active": { "type": "boolean" },
+        "description": { "type": "string", "maxLength": 160 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "discountType", "discountValue", "minSubtotalRub", "active", "description", "updatedAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Catalog product with weight/pack variants, RUB pricing, inventory, and category metadata.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "nameRu": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "brand": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "category": {
+          "type": "string",
+          "enum": ["masalas", "groceries", "personal_care", "medicines", "utensils", "household"]
+        },
+        "description": { "type": "string", "maxLength": 1000 },
+        "descriptionRu": { "type": "string", "maxLength": 1000 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "basePriceRub": { "type": "number" },
+        "packType": { "type": "string", "enum": ["weight", "packaged"] },
+        "variants": { "type": "array" },
+        "allowCustomWeight": { "type": "boolean" },
+        "customPricePer100gRub": { "type": "number" },
+        "unitLabel": { "type": "string", "maxLength": 40 },
+        "stockQty": { "type": "number" },
+        "rating": { "type": "number" },
+        "reviewCount": { "type": "number" },
+        "popular": { "type": "boolean" },
+        "bestSeller": { "type": "boolean" },
+        "recentlyAdded": { "type": "boolean" },
+        "isMedicineLegalNote": { "type": "string", "maxLength": 320 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "name", "nameRu", "brand", "category", "description", "descriptionRu",
+        "imageUrl", "basePriceRub", "packType", "variants", "allowCustomWeight",
+        "customPricePer100gRub", "unitLabel", "stockQty", "rating", "reviewCount",
+        "popular", "bestSeller", "recentlyAdded", "isMedicineLegalNote", "active",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "StudentProfile": {
+      "title": "StudentProfile",
+      "description": "Registered customer profile (Student in Russia or Parent in India) with institution and accommodation.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 160 },
+        "mobile": { "type": "string", "maxLength": 32 },
+        "country": { "type": "string", "maxLength": 60 },
+        "city": { "type": "string", "maxLength": 80 },
+        "university": { "type": "string", "maxLength": 160 },
+        "studentId": { "type": "string", "maxLength": 60 },
+        "accommodationType": {
+          "type": "string",
+          "enum": ["Hostel", "PG", "Apartment", "University accommodation", "Other"]
+        },
+        "accommodationName": { "type": "string", "maxLength": 120 },
+        "accountType": { "type": "string", "enum": ["student", "parent"] },
+        "role": { "type": "string", "enum": ["student"] },
+        "referralCode": { "type": "string", "maxLength": 24 },
+        "referredBy": { "type": "string", "maxLength": 24 },
+        "wishlist": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid", "fullName", "email", "mobile", "country", "city", "university",
+        "studentId", "accommodationType", "accommodationName", "role",
+        "referralCode", "referredBy", "wishlist", "createdAt", "updatedAt"
+      ]
+    },
+    "DeliveryAddress": {
+      "title": "DeliveryAddress",
+      "description": "Saved delivery address inside student subcollection.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "university": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "accommodationType": {
+          "type": "string",
+          "enum": ["Hostel", "PG", "Apartment", "University accommodation", "Other"]
+        },
+        "accommodationName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "buildingNumber": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "streetName": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "apartmentOrRoom": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "country": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "postalCode": { "type": "string", "minLength": 3, "maxLength": 24 },
+        "contactNumber": { "type": "string", "minLength": 5, "maxLength": 32 },
+        "deliveryInstructions": { "type": "string", "maxLength": 300 },
+        "isDefault": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "userId", "label", "university", "accommodationType", "accommodationName",
+        "buildingNumber", "streetName", "apartmentOrRoom", "city", "country",
+        "postalCode", "contactNumber", "deliveryInstructions", "isDefault",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Student order document with line items, delivery slot, payment option, and live status.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderNumber": { "type": "string", "maxLength": 32 },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "maxLength": 120 },
+        "studentEmail": { "type": "string", "maxLength": 160 },
+        "university": { "type": "string", "maxLength": 160 },
+        "city": { "type": "string", "maxLength": 80 },
+        "accommodationType": { "type": "string", "maxLength": 60 },
+        "accommodationName": { "type": "string", "maxLength": 120 },
+        "isBulkOrder": { "type": "boolean" },
+        "sharedFlatmatesCount": { "type": "number" },
+        "items": { "type": "array" },
+        "subtotalRub": { "type": "number" },
+        "deliveryFeeRub": { "type": "number" },
+        "discountRub": { "type": "number" },
+        "couponCode": { "type": "string", "maxLength": 32 },
+        "totalRub": { "type": "number" },
+        "deliveryAddress": { "type": "object" },
+        "deliverySlot": { "type": "string", "maxLength": 80 },
+        "deliveryDate": { "type": "string", "maxLength": 40 },
+        "paymentMethod": { "type": "string", "enum": ["yookassa_card_sbp", "sberpay_tinkoff", "cash_on_delivery"] },
+        "paymentStatus": { "type": "string", "enum": ["awaiting_gateway_configuration", "pending_cod", "paid", "cancelled"] },
+        "status": {
+          "type": "string",
+          "enum": ["order_received", "order_confirmed", "preparing_order", "out_for_delivery", "delivered", "cancelled"]
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "orderNumber", "userId", "studentName", "studentEmail",
+        "university", "city", "accommodationType", "accommodationName",
+        "isBulkOrder", "sharedFlatmatesCount", "items", "subtotalRub",
+        "deliveryFeeRub", "discountRub", "couponCode", "totalRub",
+        "deliveryAddress", "deliverySlot", "deliveryDate", "paymentMethod",
+        "paymentStatus", "status", "createdAt", "updatedAt"
+      ]
+    },
+    "ProductRequest": {
+      "title": "ProductRequest",
+      "description": "Student custom product request submitted via Tell Us What You Need.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "studentEmail": { "type": "string", "maxLength": 160 },
+        "productName": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "brandPreference": { "type": "string", "maxLength": 100 },
+        "requiredQuantity": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "packetCount": { "type": "number" },
+        "expectedBudgetRub": { "type": "number" },
+        "institution": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "deliveryAddress": { "type": "string", "minLength": 4, "maxLength": 400 },
+        "additionalInstructions": { "type": "string", "maxLength": 500 },
+        "referenceImageUrl": { "type": "string", "maxLength": 500 },
+        "notifyWhenAvailable": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["requested", "sourcing", "available_notified", "closed"] },
+        "adminNote": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "userId", "studentName", "studentEmail", "productName",
+        "brandPreference", "requiredQuantity", "packetCount", "expectedBudgetRub",
+        "institution", "deliveryAddress", "additionalInstructions", "referenceImageUrl",
+        "notifyWhenAvailable", "status", "adminNote", "createdAt", "updatedAt"
+      ]
+    },
+    "IndiaRussiaShipment": {
+      "title": "IndiaRussiaShipment",
+      "description": "India-to-Russia family parcel drop-off or assisted online purchase consolidated by Russian university.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "trackingCode": { "type": "string", "maxLength": 32, "pattern": "^[A-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "submittedByRole": { "type": "string", "enum": ["student", "parent"] },
+        "serviceType": {
+          "type": "string",
+          "enum": ["family_parcel_dropoff", "assisted_purchase_link", "clothes_online_order"]
+        },
+        "itemCategory": {
+          "type": "string",
+          "enum": ["masalas", "utensils", "medicine_toiletries", "clothes", "mixed_care_package"]
+        },
+        "senderName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "senderPhone": { "type": "string", "minLength": 5, "maxLength": 32 },
+        "senderIndiaCity": { "type": "string", "maxLength": 80 },
+        "indiaCourierTracking": { "type": "string", "maxLength": 120 },
+        "indiaHubCode": { "type": "string", "maxLength": 40 },
+        "studentName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "studentPhone": { "type": "string", "minLength": 5, "maxLength": 32 },
+        "university": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "russiaCity": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "hostelAddress": { "type": "string", "minLength": 4, "maxLength": 400 },
+        "itemDescription": { "type": "string", "minLength": 3, "maxLength": 600 },
+        "shoppingLinks": { "type": "string", "maxLength": 600 },
+        "estimatedWeightKg": { "type": "number" },
+        "actualWeightKg": { "type": "number" },
+        "shippingFeeRub": { "type": "number" },
+        "bulkBatchCode": { "type": "string", "maxLength": 48 },
+        "paymentStatus": {
+          "type": "string",
+          "enum": ["quote_pending", "awaiting_payment", "cod_on_hostel_delivery", "paid", "cancelled"]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "awaiting_indian_hub",
+            "received_at_india_hub",
+            "university_bulk_consolidated",
+            "in_transit_russia",
+            "out_for_hostel_delivery",
+            "delivered",
+            "cancelled"
+          ]
+        },
+        "adminNote": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "trackingCode", "userId", "submittedByRole", "serviceType", "itemCategory",
+        "senderName", "senderPhone", "senderIndiaCity", "indiaCourierTracking", "indiaHubCode",
+        "studentName", "studentPhone", "university", "russiaCity", "hostelAddress",
+        "itemDescription", "shoppingLinks", "estimatedWeightKg", "actualWeightKg",
+        "shippingFeeRub", "bulkBatchCode", "paymentStatus", "status", "adminNote",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "PublicTrackingCard": {
+      "title": "PublicTrackingCard",
+      "description": "Non-PII public parcel status lookup keyed by trackingCode.",
+      "type": "object",
+      "properties": {
+        "trackingCode": { "type": "string", "maxLength": 32, "pattern": "^[A-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "serviceType": {
+          "type": "string",
+          "enum": ["family_parcel_dropoff", "assisted_purchase_link", "clothes_online_order"]
+        },
+        "itemCategory": {
+          "type": "string",
+          "enum": ["masalas", "utensils", "medicine_toiletries", "clothes", "mixed_care_package"]
+        },
+        "university": { "type": "string", "maxLength": 160 },
+        "russiaCity": { "type": "string", "maxLength": 80 },
+        "bulkBatchCode": { "type": "string", "maxLength": 48 },
+        "status": {
+          "type": "string",
+          "enum": [
+            "awaiting_indian_hub",
+            "received_at_india_hub",
+            "university_bulk_consolidated",
+            "in_transit_russia",
+            "out_for_hostel_delivery",
+            "delivered",
+            "cancelled"
+          ]
+        },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "trackingCode", "ownerUid", "serviceType", "itemCategory", "university",
+        "russiaCity", "bulkBatchCode", "status", "updatedAt"
+      ]
+    },
+    "SupportThread": {
+      "title": "SupportThread",
+      "description": "Live 24/7 support chat thread between a student or parent and logistics team.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderRole": { "type": "string", "enum": ["student", "parent"] },
+        "senderName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "senderContact": { "type": "string", "maxLength": 160 },
+        "university": { "type": "string", "maxLength": 160 },
+        "topic": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "status": { "type": "string", "enum": ["open", "resolved"] },
+        "lastMessage": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "userId", "senderRole", "senderName", "senderContact",
+        "university", "topic", "status", "lastMessage", "createdAt", "updatedAt"
+      ]
+    },
+    "SupportMessage": {
+      "title": "SupportMessage",
+      "description": "Individual message inside a support thread subcollection.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "threadId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "authorType": { "type": "string", "enum": ["student", "parent", "admin"] },
+        "text": { "type": "string", "minLength": 1, "maxLength": 1500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "threadId", "senderUid", "senderName", "authorType", "text", "createdAt"]
+    },
+    "SiteContent": {
+      "title": "SiteContent",
+      "description": "CMS-editable storefront copy, hero & category images, section toggles, and testimonials published for all visitors.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "announcementEnabled": { "type": "boolean" },
+        "announcementTextEn": { "type": "string", "maxLength": 200 },
+        "announcementTextRu": { "type": "string", "maxLength": 200 },
+        "heroRegionTagEn": { "type": "string", "maxLength": 160 },
+        "heroRegionTagRu": { "type": "string", "maxLength": 160 },
+        "heroHeadlineEn": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "heroHeadlineRu": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "heroSubtitleEn": { "type": "string", "maxLength": 500 },
+        "heroSubtitleRu": { "type": "string", "maxLength": 500 },
+        "heroPrimaryCtaEn": { "type": "string", "maxLength": 80 },
+        "heroPrimaryCtaRu": { "type": "string", "maxLength": 80 },
+        "heroSecondaryCtaEn": { "type": "string", "maxLength": 80 },
+        "heroSecondaryCtaRu": { "type": "string", "maxLength": 80 },
+        "heroImageUrl": { "type": "string", "maxLength": 500 },
+        "showPathwaysSection": { "type": "boolean" },
+        "pathwaysTitleEn": { "type": "string", "maxLength": 140 },
+        "pathwaysTitleRu": { "type": "string", "maxLength": 140 },
+        "pathwaysSubtitleEn": { "type": "string", "maxLength": 280 },
+        "pathwaysSubtitleRu": { "type": "string", "maxLength": 280 },
+        "showCategoriesSection": { "type": "boolean" },
+        "categoriesTitleEn": { "type": "string", "maxLength": 140 },
+        "categoriesTitleRu": { "type": "string", "maxLength": 140 },
+        "catImageMasalas": { "type": "string", "maxLength": 500 },
+        "catImageGroceries": { "type": "string", "maxLength": 500 },
+        "catImagePersonalCare": { "type": "string", "maxLength": 500 },
+        "catImageMedicines": { "type": "string", "maxLength": 500 },
+        "catImageUtensils": { "type": "string", "maxLength": 500 },
+        "catImageHousehold": { "type": "string", "maxLength": 500 },
+        "showSpotlightSection": { "type": "boolean" },
+        "showRequestBannerSection": { "type": "boolean" },
+        "requestBannerTitleEn": { "type": "string", "maxLength": 160 },
+        "requestBannerTitleRu": { "type": "string", "maxLength": 160 },
+        "requestBannerSubtitleEn": { "type": "string", "maxLength": 400 },
+        "requestBannerSubtitleRu": { "type": "string", "maxLength": 400 },
+        "showHowItWorksSection": { "type": "boolean" },
+        "howItWorksTitleEn": { "type": "string", "maxLength": 140 },
+        "howItWorksTitleRu": { "type": "string", "maxLength": 140 },
+        "step1Title": { "type": "string", "maxLength": 120 },
+        "step1Body": { "type": "string", "maxLength": 320 },
+        "step2Title": { "type": "string", "maxLength": 120 },
+        "step2Body": { "type": "string", "maxLength": 320 },
+        "step3Title": { "type": "string", "maxLength": 120 },
+        "step3Body": { "type": "string", "maxLength": 320 },
+        "showUniversitiesSection": { "type": "boolean" },
+        "showTestimonialsSection": { "type": "boolean" },
+        "testimonials": { "type": "array" },
+        "aboutTitleEn": { "type": "string", "maxLength": 160 },
+        "aboutTitleRu": { "type": "string", "maxLength": 160 },
+        "aboutBodyEn": { "type": "string", "maxLength": 1000 },
+        "aboutBodyRu": { "type": "string", "maxLength": 1000 },
+        "footerDescription": { "type": "string", "maxLength": 400 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "announcementEnabled", "announcementTextEn", "announcementTextRu",
+        "heroRegionTagEn", "heroRegionTagRu", "heroHeadlineEn", "heroHeadlineRu",
+        "heroSubtitleEn", "heroSubtitleRu", "heroPrimaryCtaEn", "heroPrimaryCtaRu",
+        "heroSecondaryCtaEn", "heroSecondaryCtaRu", "heroImageUrl",
+        "showPathwaysSection", "pathwaysTitleEn", "pathwaysTitleRu", "pathwaysSubtitleEn", "pathwaysSubtitleRu",
+        "showCategoriesSection", "categoriesTitleEn", "categoriesTitleRu",
+        "catImageMasalas", "catImageGroceries", "catImagePersonalCare", "catImageMedicines", "catImageUtensils", "catImageHousehold",
+        "showSpotlightSection", "showRequestBannerSection", "requestBannerTitleEn", "requestBannerTitleRu",
+        "requestBannerSubtitleEn", "requestBannerSubtitleRu",
+        "showHowItWorksSection", "howItWorksTitleEn", "howItWorksTitleRu",
+        "step1Title", "step1Body", "step2Title", "step2Body", "step3Title", "step3Body",
+        "showUniversitiesSection", "showTestimonialsSection", "testimonials",
+        "aboutTitleEn", "aboutTitleRu", "aboutBodyEn", "aboutBodyRu", "footerDescription", "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminMarker" },
+      "description": "Explicit admin UID markers for RBAC."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/StoreSettings" },
+      "description": "Storefront global configuration."
+    },
+    "/site_content/{docId}": {
+      "schema": { "$ref": "#/entities/SiteContent" },
+      "description": "Publicly readable, admin-editable website text, images, and section configuration."
+    },
+    "/coupons/{couponId}": {
+      "schema": { "$ref": "#/entities/Coupon" },
+      "description": "Discount coupons lookup by code."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Product catalog items."
+    },
+    "/students/{studentUid}": {
+      "schema": { "$ref": "#/entities/StudentProfile" },
+      "description": "Private customer profile documents containing PII."
+    },
+    "/students/{studentUid}/addresses/{addressId}": {
+      "schema": { "$ref": "#/entities/DeliveryAddress" },
+      "description": "Saved delivery addresses."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer store orders."
+    },
+    "/product_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/ProductRequest" },
+      "description": "Custom unlisted product requests."
+    },
+    "/shipments/{shipmentId}": {
+      "schema": { "$ref": "#/entities/IndiaRussiaShipment" },
+      "description": "India-to-Russia family parcels and assisted shopping link shipments."
+    },
+    "/public_tracking/{trackingCode}": {
+      "schema": { "$ref": "#/entities/PublicTrackingCard" },
+      "description": "Non-PII parcel tracking status card by tracking code."
+    },
+    "/support_threads/{threadId}": {
+      "schema": { "$ref": "#/entities/SupportThread" },
+      "description": "24/7 customer and parent live support chat threads."
+    },
+    "/support_threads/{threadId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/SupportMessage" },
+      "description": "Messages inside a support chat thread."
+    }
+  }
+}

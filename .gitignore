@@ -1,0 +1,13 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+.gharse-admin-hash.json
+.gharse-admin-accounts.json
+.gharse-site-content.json
+uploads/
+
