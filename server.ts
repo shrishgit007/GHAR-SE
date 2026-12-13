@@ -1239,7 +1239,7 @@ export function createApiApp(options: ApiAppOptions = {}): express.Express {
     const msg = sanitizeMessageReplyPayload(
       {
         ...(typeof req.body === 'object' && req.body ? req.body : {}),
-        senderName: req.adminUser?.username || 'GharSe Logistics Desk',
+        senderName: req.adminUser?.username || 'Dhiresh Logistics Desk',
       },
       threadId,
       `admin_${req.adminUser?.slot || 'admin1'}`,
@@ -1301,7 +1301,7 @@ async function startServer(): Promise<void> {
 
   const port = Number(process.env.PORT) || 3000;
   httpServer.listen(port, '0.0.0.0', () => {
-    console.log(`GharSe server listening on port ${port}`);
+    console.log(`Dhiresh server listening on port ${port}`);
   });
 }
 

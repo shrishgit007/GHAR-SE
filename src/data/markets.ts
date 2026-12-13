@@ -236,7 +236,7 @@ export const INDIA_COLLECTION_HUBS: IndiaHub[] = [
   {
     code: 'MUM-HUB-01',
     city: 'Mumbai',
-    name: 'GharSe West India Consolidation Hub',
+    name: 'Dhiresh West India Consolidation Hub',
     address: 'Unit 14, Saki Vihar Logistics Park, Andheri East, Mumbai, Maharashtra',
     pinCode: '400072',
     phone: '+91 22 4890 1120',
@@ -245,7 +245,7 @@ export const INDIA_COLLECTION_HUBS: IndiaHub[] = [
   {
     code: 'DEL-HUB-02',
     city: 'New Delhi',
-    name: 'GharSe North India Consolidation Hub',
+    name: 'Dhiresh North India Consolidation Hub',
     address: 'Plot 28, Mahipalpur Extension, Near IGI Cargo Terminal, New Delhi',
     pinCode: '110037',
     phone: '+91 11 4520 8840',
@@ -254,7 +254,7 @@ export const INDIA_COLLECTION_HUBS: IndiaHub[] = [
   {
     code: 'COK-HUB-03',
     city: 'Kochi',
-    name: 'GharSe South India Consolidation Hub',
+    name: 'Dhiresh South India Consolidation Hub',
     address: 'Door 7/412, Nedumbassery Airport Cargo Link Road, Kochi, Kerala',
     pinCode: '683572',
     phone: '+91 484 261 4490',

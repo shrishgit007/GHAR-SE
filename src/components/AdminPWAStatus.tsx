@@ -50,7 +50,7 @@ export const PWAInstallButton: React.FC<{ variant?: 'dark' | 'light' }> = ({
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h3 className="text-base font-bold text-slate-900">
-                  Install GharSe Admin App
+                  Install Dhiresh Admin App
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
                   Opens directly into your Admin Login &amp; Operations Console.
@@ -84,7 +84,7 @@ export const PWAInstallButton: React.FC<{ variant?: 'dark' | 'light' }> = ({
                   Make sure you are visiting the <span className="font-mono font-semibold">/admin</span> URL directly in Chrome, Edge, or Android Chrome (outside an embedded preview frame).
                 </li>
                 <li>
-                  Click the browser menu or address-bar <strong>Install GharSe Admin</strong> icon to add it as a standalone desktop or mobile app.
+                  Click the browser menu or address-bar <strong>Install Dhiresh Admin</strong> icon to add it as a standalone desktop or mobile app.
                 </li>
               </ol>
             )}

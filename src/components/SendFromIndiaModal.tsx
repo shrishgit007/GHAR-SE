@@ -437,7 +437,7 @@ export const SendFromIndiaFlow: React.FC<SendFromIndiaFlowProps> = ({
               <MapPin className="w-4 h-4 text-orange-600" />
               {lang === 'ru'
                 ? 'Выберите наш склад приёма в Индии (для посылок от родителей или онлайн-заказов)'
-                : 'Select GharSe Indian Collection Hub (Parents Ship Here or Order Online Here)'}
+                : 'Select Dhiresh Indian Collection Hub (Parents Ship Here or Order Online Here)'}
             </h3>
             <p className="text-xs text-slate-500 mt-0.5">
               {lang === 'ru'

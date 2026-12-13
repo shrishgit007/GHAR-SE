@@ -355,7 +355,7 @@ export function sanitizeMessageReplyPayload(
     id,
     threadId,
     senderUid,
-    senderName: cleanStr(m.senderName, 120) || (authorType === 'admin' ? 'GharSe Coordinator' : 'Customer'),
+    senderName: cleanStr(m.senderName, 120) || (authorType === 'admin' ? 'Dhiresh Coordinator' : 'Customer'),
     authorType,
     text,
     createdAt: cleanStr(m.createdAtIso, 40) || nowIso,

@@ -1435,7 +1435,7 @@ function StorefrontApp() {
           </div>
         </div>
         <div className="border-t border-slate-800 px-4 sm:px-6 py-4 text-center text-xs text-slate-500">
-          © {new Date().getFullYear()} GharSe Student Essentials. All prices in Russian Rubles (RUB ₽).
+          © {new Date().getFullYear()} Dhiresh Student Essentials. All prices in Russian Rubles (RUB ₽).
         </div>
       </footer>
 

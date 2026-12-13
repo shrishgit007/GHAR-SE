@@ -285,7 +285,7 @@ export const SupportChatWidget: React.FC<SupportChatWidgetProps> = ({
             <div>
               <div className="text-sm font-bold flex items-center gap-1.5">
                 <MessageCircle className="w-4 h-4 text-orange-400" />
-                {lang === 'ru' ? 'Поддержка GharSe 24/7' : 'GharSe 24/7 Logistics Support'}
+                {lang === 'ru' ? 'Поддержка Dhiresh 24/7' : 'Dhiresh 24/7 Logistics Support'}
               </div>
               <div className="text-[11px] text-slate-300">
                 {lang === 'ru'
@@ -488,7 +488,7 @@ export const SupportChatWidget: React.FC<SupportChatWidgetProps> = ({
                         >
                           <div className="text-[10px] text-slate-500 mb-0.5 px-1">
                             {isAdminMsg
-                              ? `GharSe Coordinator · ${m.senderName}`
+                              ? `Dhiresh Coordinator · ${m.senderName}`
                               : `${m.authorType === 'parent' ? 'Parent' : 'Student'} · ${m.senderName}`}
                           </div>
                           <div
