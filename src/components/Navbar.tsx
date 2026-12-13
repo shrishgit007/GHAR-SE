@@ -95,7 +95,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           onClick={() => handleNavClick('home')}
           className="justify-self-center font-display text-3xl sm:text-4xl font-black tracking-tight text-slate-900 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-orange-600 rounded px-2"
         >
-          Dhire<span className="text-orange-600">sh</span>
+          Ghar<span className="text-orange-600">Se</span>
         </button>
 
         {/* Zone 3 (Right): Compact Action Controls */}

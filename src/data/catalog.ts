@@ -76,7 +76,7 @@ export const INITIAL_STORE_SETTINGS: StoreSettings = {
   studentDiscountPercent: 5,
   referralDiscountRub: 200,
   whatsappNumber: '+79991234567',
-  supportEmail: 'support@dhiresh-russia.example',
+  supportEmail: 'support@gharse-russia.example',
   paymentGatewayConfigured: false,
 };
 
@@ -796,7 +796,7 @@ export const INITIAL_CATALOG: Product[] = [
     'house_daily_essentials',
     'Hostel Starter Daily Necessities Bundle',
     'Стартовый набор бытовых мелочей для общежития',
-    'Dhiresh Essentials',
+    'GharSe Essentials',
     'household',
     'Trash bags, kitchen paper towels, foil roll, and microfiber cloths bundled for hassle-free dorm settling.',
     'Пакеты для мусора, бумажные полотенца, фольга и салфетки из микрофибры.',

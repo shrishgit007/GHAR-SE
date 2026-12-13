@@ -290,7 +290,7 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({
                 ? 'Checking Admin Access...'
                 : isFirstRunSetup
                 ? 'Set Up 2 Admin Logins'
-                : 'Dhiresh Admin Console'}
+                : 'GharSe Admin Console'}
             </h1>
             <p className="text-xs text-slate-500 leading-relaxed">
               {statusLoading
@@ -337,7 +337,7 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({
                       autoComplete="username"
                       value={admin1Username}
                       onChange={(e) => setAdmin1Username(e.target.value)}
-                      placeholder="e.g. admin1 or name@dhiresh.ru"
+                      placeholder="e.g. admin1 or name@gharse.ru"
                       className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-2 focus:outline-orange-600"
                       required
                     />
@@ -399,7 +399,7 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({
                       autoComplete="off"
                       value={admin2Username}
                       onChange={(e) => setAdmin2Username(e.target.value)}
-                      placeholder="e.g. admin2 or partner@dhiresh.ru"
+                      placeholder="e.g. admin2 or partner@gharse.ru"
                       className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-2 focus:outline-orange-600"
                       required
                     />

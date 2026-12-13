@@ -182,9 +182,9 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
   };
 
   const copyReferral = () => {
-    const code = studentProfile?.referralCode || 'DHIRESH200';
+    const code = studentProfile?.referralCode || 'GHARSE200';
     navigator.clipboard?.writeText(
-      `Send parcels from India or order Indian spices & hostel essentials in Russia on Dhiresh! Use my referral code ${code} for ${settings.referralDiscountRub} ₽ off.`
+      `Send parcels from India or order Indian spices & hostel essentials in Russia on GharSe! Use my referral code ${code} for ${settings.referralDiscountRub} ₽ off.`
     );
     setCopiedCode(true);
     setTimeout(() => setCopiedCode(false), 1800);
@@ -757,7 +757,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
           </p>
           <div className="flex items-center gap-3">
             <div className="px-4 py-3 bg-slate-100 border border-slate-200 rounded-lg font-mono text-base font-bold text-slate-900 tracking-wider">
-              {studentProfile?.referralCode || 'DHIRESH200'}
+              {studentProfile?.referralCode || 'GHARSE200'}
             </div>
             <button
               type="button"

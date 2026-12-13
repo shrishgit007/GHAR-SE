@@ -187,7 +187,7 @@ export const UI_TEXT: Record<
       openRequestForm: 'Send Shopping Link / Request',
       aboutTitle: 'Taking the Burden Out of India-to-Russia Student Logistics',
       aboutBody:
-        'Neither parents in India nor medical and engineering students in Russia should struggle with post office queues or complex customs forms. Dhiresh collects family parcels and online purchases at our Indian hubs, consolidates shipments per Russian university, and handles end-to-end delivery straight to hostels and apartments.',
+        'Neither parents in India nor medical and engineering students in Russia should struggle with post office queues or complex customs forms. GharSe collects family parcels and online purchases at our Indian hubs, consolidates shipments per Russian university, and handles end-to-end delivery straight to hostels and apartments.',
       expansionTitle: 'Launching in Russia · Built for Global Expansion',
       expansionBody:
         'Operations are live across Moscow, Saint Petersburg, Kazan, Kursk, Volgograd, Novosibirsk, and Tomsk—with regional hubs architected for Kazakhstan, Georgia, Germany, and Poland.',
@@ -277,7 +277,7 @@ export const UI_TEXT: Record<
       openRequestForm: 'Отправить ссылку / запрос',
       aboutTitle: 'Мы берём на себя всю логистику между Индией и Россией',
       aboutBody:
-        'Ни родителям в Индии, ни студентам в России больше не нужно тратить время на почтовые отделения и таможенные бланки. Dhiresh принимает посылки от семей и онлайн-покупки на своих складах в Индии, формирует общие партии для каждого университета и доставляет прямо до общежитий.',
+        'Ни родителям в Индии, ни студентам в России больше не нужно тратить время на почтовые отделения и таможенные бланки. GharSe принимает посылки от семей и онлайн-покупки на своих складах в Индии, формирует общие партии для каждого университета и доставляет прямо до общежитий.',
       expansionTitle: 'Запуск в России · Платформа для международного роста',
       expansionBody:
         'Доставка работает в Москве, Санкт-Петербурге, Казани, Курске, Волгограде, Новосибирске и Томске; следующими рынками станут Казахстан, Грузия, Германия и Польша.',

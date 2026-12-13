@@ -869,7 +869,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           id: msgId,
           threadId: activeThreadId,
           senderUid: 'admin_coordinator',
-          senderName: adminSession?.username || 'Dhiresh Logistics Desk',
+          senderName: adminSession?.username || 'GharSe Logistics Desk',
           authorType: 'admin',
           text: clean,
           createdAt: serverTimestamp(),
@@ -1385,7 +1385,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </button>
             <div className="min-w-0 flex-1">
               <div className="text-[11px] font-medium text-slate-500 truncate">
-                Dhiresh Admin Console
+                GharSe Admin Console
               </div>
               <h1 className="text-sm sm:text-lg font-extrabold text-slate-900 truncate">
                 {SECTION_LABELS[activeTab]}
@@ -3037,7 +3037,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   Manage 2 Website Admin Logins
                 </h2>
                 <p className="text-xs text-slate-500">
-                  Both Admin 1 and Admin 2 sign in at <span className="font-mono">/admin</span> or via the installed Dhiresh Admin App to view orders, shipments, inquiries, and edit the storefront.
+                  Both Admin 1 and Admin 2 sign in at <span className="font-mono">/admin</span> or via the installed GharSe Admin App to view orders, shipments, inquiries, and edit the storefront.
                 </p>
               </div>
 

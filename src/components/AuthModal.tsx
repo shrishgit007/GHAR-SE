@@ -368,15 +368,15 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   : 'Complete Student / Parent Profile'
                 : mode === 'register'
                 ? lang === 'ru'
-                  ? 'Регистрация в Dhiresh'
+                  ? 'Регистрация в GharSe'
                   : 'Create Student or Parent Account'
                 : mode === 'phone'
                 ? lang === 'ru'
                   ? 'Вход по номеру телефона (+7 / +91)'
                   : 'Sign In with Russian (+7) or Indian (+91) Phone'
                 : lang === 'ru'
-                ? 'Вход в Dhiresh'
-                : 'Sign In to Dhiresh'}
+                ? 'Вход в GharSe'
+                : 'Sign In to GharSe'}
             </h2>
             <p className="text-xs text-slate-500">
               {lang === 'ru'

@@ -60,7 +60,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
       name: 'Ananya Kulkarni',
       role: '4th Year MBBS Student · Sechenov University, Moscow',
       quote:
-        'Before Dhiresh, I used to ration haldi and jeera from home for six months. Now my roommate and I split a 5 kg basmati and masala pack delivered straight to Hostel No. 2.',
+        'Before GharSe, I used to ration haldi and jeera from home for six months. Now my roommate and I split a 5 kg basmati and masala pack delivered straight to Hostel No. 2.',
     },
     {
       name: 'Rohan Deshmukh',
