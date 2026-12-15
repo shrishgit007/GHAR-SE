@@ -1,11 +1,4 @@
-import React, {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { onAuthStateChanged, signInWithPopup, User } from 'firebase/auth';
 import {
   collection,
@@ -229,37 +222,6 @@ function StorefrontApp() {
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
-
-  // Scroll-reveal: fade sections up as they enter the viewport
-  useLayoutEffect(() => {
-    const els = Array.from(
-      document.querySelectorAll<HTMLElement>('[data-reveal]:not([data-reveal-bound])')
-    );
-    if (els.length === 0) return;
-    els.forEach((el) => {
-      el.setAttribute('data-reveal-bound', '');
-      el.classList.add('reveal');
-      const delay = Number(el.dataset.revealDelay || 0);
-      if (delay > 0) el.style.transitionDelay = `${delay}ms`;
-    });
-    if (!('IntersectionObserver' in window)) {
-      els.forEach((el) => el.classList.add('reveal-visible'));
-      return;
-    }
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('reveal-visible');
-            io.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.12, rootMargin: '0px 0px -48px 0px' }
-    );
-    els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
-  }, [activePage]);
 
   useEffect(() => {
     let active = true;
@@ -801,7 +763,7 @@ function StorefrontApp() {
             {/* Dedicated India -> Russia Logistics & Specialized Pathways */}
             {siteContent.showPathwaysSection && (
               <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-12">
-                <div data-reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
+                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
                   <div>
                     <h2 className="text-2xl sm:text-3xl font-bold text-slate-900">
                       {lang === 'ru' ? siteContent.pathwaysTitleRu : siteContent.pathwaysTitleEn}
@@ -826,7 +788,6 @@ function StorefrontApp() {
                   <button
                     type="button"
                     onClick={() => openSendFlow('family_parcel_dropoff', 'mixed_care_package')}
-                    data-reveal
                     className="text-left bg-white border border-slate-200 hover:border-orange-500 rounded-xl p-5 space-y-2.5 transition-all hover:-translate-y-0.5 hover:shadow-sm"
                   >
                     <div className="w-10 h-10 rounded-lg bg-orange-50 text-orange-600 flex items-center justify-center">
@@ -846,8 +807,6 @@ function StorefrontApp() {
                   <button
                     type="button"
                     onClick={() => openSendFlow('clothes_online_order', 'clothes')}
-                    data-reveal
-                    data-reveal-delay={70}
                     className="text-left bg-white border border-slate-200 hover:border-orange-500 rounded-xl p-5 space-y-2.5 transition-all hover:-translate-y-0.5 hover:shadow-sm"
                   >
                     <div className="w-10 h-10 rounded-lg bg-slate-100 text-slate-900 flex items-center justify-center">
@@ -867,8 +826,6 @@ function StorefrontApp() {
                   <button
                     type="button"
                     onClick={() => openSendFlow('assisted_purchase_link', 'masalas')}
-                    data-reveal
-                    data-reveal-delay={140}
                     className="text-left bg-white border border-slate-200 hover:border-orange-500 rounded-xl p-5 space-y-2.5 transition-all hover:-translate-y-0.5 hover:shadow-sm"
                   >
                     <div className="w-10 h-10 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center">
@@ -888,8 +845,6 @@ function StorefrontApp() {
                   <button
                     type="button"
                     onClick={() => openSendFlow('assisted_purchase_link', 'medicine_toiletries')}
-                    data-reveal
-                    data-reveal-delay={210}
                     className="text-left bg-white border border-slate-200 hover:border-emerald-600 rounded-xl p-5 space-y-2.5 transition-all hover:-translate-y-0.5 hover:shadow-sm"
                   >
                     <div className="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center">
@@ -912,7 +867,7 @@ function StorefrontApp() {
             {/* Shop by Category */}
             {siteContent.showCategoriesSection && (
               <section className="max-w-7xl mx-auto px-4 sm:px-6 py-12 lg:py-16">
-                <div data-reveal className="flex items-end justify-between mb-8">
+                <div className="flex items-end justify-between mb-8">
                   <div>
                     <h2 className="text-2xl sm:text-3xl font-bold text-slate-900">
                       {lang === 'ru'
@@ -939,7 +894,7 @@ function StorefrontApp() {
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {(Object.keys(CATEGORY_META) as ProductCategory[]).map((catKey, catIdx) => {
+                  {(Object.keys(CATEGORY_META) as ProductCategory[]).map((catKey) => {
                     const meta = CATEGORY_META[catKey];
                     const count = products.filter((p) => p.category === catKey).length;
                     return (
@@ -950,8 +905,6 @@ function StorefrontApp() {
                           setSelectedCategory(catKey);
                           setActivePage('shop');
                         }}
-                        data-reveal
-                        data-reveal-delay={(catIdx % 3) * 70}
                         className="group text-left bg-white border border-slate-200 rounded-xl overflow-hidden hover:shadow-md transition-all duration-200 hover:-translate-y-0.5 flex flex-col"
                       >
                         <div className="aspect-[4/3] w-full overflow-hidden bg-slate-100 border-b border-slate-100">
@@ -984,7 +937,7 @@ function StorefrontApp() {
             {siteContent.showSpotlightSection && (
               <section className="bg-slate-50 border-y border-slate-200 py-12 lg:py-16">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-8">
-                  <div data-reveal className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                  <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                     <h2 className="text-2xl sm:text-3xl font-bold text-slate-900">
                       {homeSpotlightTab === 'popular_students'
                         ? t.sections.popularAmongStudents
@@ -1018,7 +971,7 @@ function StorefrontApp() {
                     </div>
                   </div>
 
-                  <div data-reveal className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                     {spotlightProducts.map((product) => (
                       <ProductCard
                         key={product.id}
@@ -1054,10 +1007,7 @@ function StorefrontApp() {
             {/* Tell Us What You Need Section */}
             {siteContent.showRequestBannerSection && (
               <section className="max-w-7xl mx-auto px-4 sm:px-6 py-12 lg:py-16">
-                <div
-                  data-reveal
-                  className="bg-slate-900 text-white rounded-2xl p-8 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6"
-                >
+                <div className="bg-slate-900 text-white rounded-2xl p-8 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
                   <div className="max-w-2xl space-y-2">
                     <p className="text-xs font-semibold text-orange-400">
                       Custom Student Sourcing · Weight &amp; Photo Requests
@@ -1094,15 +1044,12 @@ function StorefrontApp() {
                   {/* How It Works */}
                   {siteContent.showHowItWorksSection && (
                     <div>
-                      <h2
-                        data-reveal
-                        className="text-2xl font-bold text-slate-900 mb-6"
-                      >
+                      <h2 className="text-2xl font-bold text-slate-900 mb-6">
                         {lang === 'ru'
                           ? siteContent.howItWorksTitleRu
                           : siteContent.howItWorksTitleEn}
                       </h2>
-                      <div data-reveal className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                         <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-2">
                           <div className="text-xs font-mono font-bold text-orange-700">01</div>
                           <h3 className="text-base font-bold text-slate-900">
@@ -1138,7 +1085,7 @@ function StorefrontApp() {
                   {siteContent.showUniversitiesSection && (
                     <div>
                       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
-                        <div data-reveal>
+                        <div>
                           <h2 className="text-2xl font-bold text-slate-900">
                             {t.sections.universitiesWeServe}
                           </h2>
@@ -1147,7 +1094,7 @@ function StorefrontApp() {
                           </p>
                         </div>
                       </div>
-                      <div data-reveal className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                         {RUSSIAN_UNIVERSITIES.slice(0, 12).map((uni) => (
                           <div
                             key={uni.id}
@@ -1170,8 +1117,8 @@ function StorefrontApp() {
                   {/* Student Testimonials */}
                   {siteContent.showTestimonialsSection && siteContent.testimonials.length > 0 && (
                     <div>
-                      <h2 data-reveal className="text-2xl font-bold text-slate-900 mb-6">{t.sections.testimonials}</h2>
-                      <div data-reveal className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                      <h2 className="text-2xl font-bold text-slate-900 mb-6">{t.sections.testimonials}</h2>
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                         {siteContent.testimonials.map((item, idx) => (
                           <blockquote
                             key={`${item.name}-${idx}`}
@@ -1322,7 +1269,7 @@ function StorefrontApp() {
                 </button>
               </div>
             ) : (
-              <div data-reveal className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 {filteredProducts.map((product) => (
                   <ProductCard
                     key={product.id}
@@ -1438,7 +1385,7 @@ function StorefrontApp() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 grid grid-cols-1 md:grid-cols-4 gap-8 text-xs">
           <div className="space-y-2">
             <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-              Dhire<span className="text-orange-500">sh</span>
+              Ghar<span className="text-orange-500">Se</span>
             </div>
             <p className="text-slate-400 leading-relaxed">
               {siteContent.footerDescription}
@@ -1488,7 +1435,7 @@ function StorefrontApp() {
           </div>
         </div>
         <div className="border-t border-slate-800 px-4 sm:px-6 py-4 text-center text-xs text-slate-500">
-          © {new Date().getFullYear()} Dhiresh Student Essentials. All prices in Russian Rubles (RUB ₽).
+          © {new Date().getFullYear()} GharSe Student Essentials. All prices in Russian Rubles (RUB ₽).
         </div>
       </footer>
 
